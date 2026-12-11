@@ -15,7 +15,7 @@ module PuppetfileResolver
     #   module_paths                : Array of paths (Deprecated)
     #   strict_mode                 : [Boolean] Whether missing dependencies throw an error (default: false)
     #   spec_searcher_configuration : PuppetfileResolver::SpecSearchers::Configuration
-    def initialize(puppetfile_document, puppet_version, resolver_ui, options = {})
+    def initialize(puppetfile_document, puppet_version, implementation, resolver_ui, options = {})
       require 'semantic_puppet'
 
       @puppetfile_document = puppetfile_document
@@ -24,7 +24,7 @@ module PuppetfileResolver
       @spec_searcher_configuration = options[:spec_searcher_configuration] || PuppetfileResolver::SpecSearchers::Configuration.new
       @allow_missing_modules = options[:allow_missing_modules].nil? ? true : options[:allow_missing_modules] == true
       # There can be only one puppet specification in existance so we pre-load here.
-      @puppet_specification = Models::PuppetSpecification.new(puppet_version)
+      @puppet_specification = Models::PuppetSpecification.new(puppet_version, implementation)
       @module_info = {}
       @cache = options[:cache].nil? ? Cache::Base.new : options[:cache]
 

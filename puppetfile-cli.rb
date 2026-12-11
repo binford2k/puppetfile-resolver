@@ -20,6 +20,7 @@ class CommandLineParser
       path: nil,
       proxy: nil,
       puppet_version: nil,
+      implementation: nil,
       strict: false
     }
 
@@ -32,6 +33,10 @@ class CommandLineParser
 
       opts.on('-vVERSION', '--puppet_version=VERSION', 'Restrict the resolver to only modules which support the specified Puppet version') do |version|
         args[:puppet_version] = version
+      end
+
+      opts.on('-iIMPLEMENTATION', '--implementation=implementation', 'Attempt to resolve dependencies for  the specified Puppet implementation') do |implementation|
+        args[:implementation] = implementation
       end
 
       opts.on('-cDIR', '--cache_directory=DIR', 'Directory to the persistent on disk cache.  Optional') do |cache_dir|
@@ -84,7 +89,7 @@ unless puppetfile.valid?
 end
 
 # Create the resolver
-resolver = PuppetfileResolver::Resolver.new(puppetfile, options[:puppet_version])
+resolver = PuppetfileResolver::Resolver.new(puppetfile, options[:puppet_version], options[:implementation])
 
 # Configure the resolver
 if options[:debug]

@@ -6,10 +6,15 @@ module PuppetfileResolver
       attr_reader :name
       attr_accessor :version
 
-      def initialize(version)
+      def initialize(version, implementation)
         require 'semantic_puppet'
 
-        @name = 'Puppet'
+        @name = case implementation&.downcase
+                when 'openvox'
+                  'OpenVox'
+                else
+                  'Puppet'
+                end
         @version = version.nil? ? nil : ::SemanticPuppet::Version.parse(version)
       end
 

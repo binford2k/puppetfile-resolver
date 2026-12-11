@@ -6,8 +6,14 @@ module PuppetfileResolver
       attr_reader :name
       attr_accessor :version_requirement
 
-      def initialize(version_requirement)
-        @name = 'Puppet' # This name is special as modules cannot start with an uppercase letter
+      def initialize(version_requirement, implementation)
+        # This name is special as modules cannot start with an uppercase letter
+        @name = case implementation&.downcase
+                when 'openvox'
+                  'OpenVox'
+                else
+                  'Puppet'
+                end
 
         @version_requirement = version_requirement
       end
@@ -17,7 +23,7 @@ module PuppetfileResolver
       end
 
       def satisified_by?(spec)
-        # A Puppet spec with a nil version will always be satisified by a Puppet Dependency
+        # A Puppet spec with a nil version will always be satisfied by a Puppet Dependency
         return true if spec.version.nil?
         semantic_requirement.include?(spec.version)
       end

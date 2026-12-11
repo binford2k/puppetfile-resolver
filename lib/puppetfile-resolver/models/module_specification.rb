@@ -94,12 +94,12 @@ module PuppetfileResolver
         unless resolver_flags.include?(PuppetfileResolver::Puppetfile::DISABLE_PUPPET_DEPENDENCY_FLAG)
           puppet_requirement = nil
           unless meta[:requirements].nil? || meta[:requirements].empty? # rubocop:disable Style/IfUnlessModifier
-            puppet_requirement = meta[:requirements].find { |req| req[:name] == 'puppet' && !req[:version_requirement].nil? }
+            puppet_requirement = meta[:requirements].find { |req| (['openvox', 'puppet'].include? req[:name]) && !req[:version_requirement].nil? }
           end
           if puppet_requirement.nil?
-            @dependencies << PuppetDependency.new('>= 0')
+            @dependencies << PuppetDependency.new('>= 0', nil)
           else
-            @dependencies << PuppetDependency.new(puppet_requirement[:version_requirement])
+            @dependencies << PuppetDependency.new(puppet_requirement[:version_requirement], puppet_requirement[:name])
           end
         end
 

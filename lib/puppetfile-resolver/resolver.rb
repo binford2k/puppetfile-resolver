@@ -9,10 +9,11 @@ module PuppetfileResolver
   class Resolver
     attr_reader :puppetfile, :dependencies_to_resolve
 
-    def initialize(puppetfile_document, puppet_version = nil)
+    def initialize(puppetfile_document, puppet_version = nil, implementation = nil)
       @puppetfile = puppetfile_document
       raise 'Puppetfile is not valid' unless @puppetfile.valid?
       @puppet_version = puppet_version
+      @implementation = implementation
 
       @dependencies_to_resolve = dependencies_from_puppetfile
     end
@@ -29,7 +30,7 @@ module PuppetfileResolver
         require 'puppetfile-resolver/ui/null_ui'
         ui = PuppetfileResolver::UI::NullUI.new
       end
-      provider = ResolutionProvider.new(@puppetfile, @puppet_version, ui, options)
+      provider = ResolutionProvider.new(@puppetfile, @puppet_version, @implementation, ui, options)
 
       resolver = Molinillo::Resolver.new(provider, ui)
       begin
@@ -67,9 +68,9 @@ module PuppetfileResolver
       # We also depend on Puppet, so add an open ended requirement if no version
       # was specified or add a strict version requirement
       if @puppet_version.nil?
-        result << Models::PuppetDependency.new('>= 0')
+        result << Models::PuppetDependency.new('>= 0', @implementation)
       else
-        result << Models::PuppetDependency.new(@puppet_version.to_s)
+        result << Models::PuppetDependency.new(@puppet_version.to_s, @implementation)
       end
       result
     end
